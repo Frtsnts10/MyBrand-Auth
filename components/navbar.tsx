@@ -1,36 +1,27 @@
 // components/navbar.tsx
 "use client";
 
-import {
-  Navbar as HeroUINavbar,
-  NavbarContent,
-  NavbarBrand,
-  NavbarItem,
-} from "@heroui/navbar";
-import { link as linkStyles } from "@heroui/theme";
+import { Navbar as HeroUINavbar, NavbarContent } from "@heroui/navbar";
 import NextLink from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import clsx from "clsx";
-import { useEffect, useMemo, useState } from "react";
-import { Menu, X, User2 } from "lucide-react";
+import React, { useEffect, useState } from "react";
+import { Menu, X, ShieldCheck, LogOut } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
-// mock auth
+import { signOut } from "firebase/auth";
+import { addToast } from "@heroui/toast";
 
-import { siteConfig } from "@/config/site";
+import { siteConfig, type NavItem } from "@/config/site";
 import { ThemeSwitch } from "@/components/theme-switch";
-
-type Props = { onLogout?: () => Promise<void> | void };
-
-type NavItem = { href: string; label: string };
-
-// mock auth
+import { useSession } from "@/components/session-context";
+import { getClientAuth, isFirebaseClientConfigured } from "@/lib/firebase";
 
 const DEFAULT_AVATAR_DATA_URL =
   "data:image/svg+xml;utf8," +
   encodeURIComponent(`
 <svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'>
-  <rect width='64' height='64' rx='32' fill='white'/>
-  <g fill='rgb(200,200,200)'>
+  <rect width='64' height='64' rx='32' fill='#e2e8f0'/>
+  <g fill='#64748b'>
     <circle cx='32' cy='26' r='12'/>
     <path d='M8 56c4-12 16-18 24-18s20 6 24 18' />
   </g>
@@ -39,42 +30,25 @@ const DEFAULT_AVATAR_DATA_URL =
 function ProfileAvatar({ src, alt }: { src?: string | null; alt?: string }) {
   const hasSrc = typeof src === "string" && src.length > 0;
   return (
-    <div className="size-8 md:size-9 rounded-full border border-foreground/10 overflow-hidden bg-foreground/10 grid place-items-center">
-      {hasSrc ? (
-        // eslint-disable-next-line @next/next/no-img-element
-        <img
-          src={src as string}
-          alt={alt ?? "Avatar"}
-          className="w-full h-full object-cover"
-        />
-      ) : (
-        // eslint-disable-next-line @next/next/no-img-element
-        <img
-          src={DEFAULT_AVATAR_DATA_URL}
-          alt="Blank avatar"
-          className="w-full h-full object-cover"
-        />
-      )}
+    <div className="size-8 rounded-full border border-foreground/10 overflow-hidden bg-foreground/10 grid place-items-center shrink-0">
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img
+        src={hasSrc ? (src as string) : DEFAULT_AVATAR_DATA_URL}
+        alt={alt ?? "Avatar"}
+        className="w-full h-full object-cover"
+      />
     </div>
   );
 }
 
-export const Navbar: React.FC<Props> = ({ onLogout }) => {
+export const Navbar: React.FC = () => {
   const pathname = usePathname();
+  const router = useRouter();
+  const session = useSession();
   const [open, setOpen] = useState(false);
+  const [loggingOut, setLoggingOut] = useState(false);
 
-  const [name, setName] = useState<string | null>(null);
-  const [email, setEmail] = useState<string | null>(null);
-  const [avatarUrl, setAvatarUrl] = useState<string | null>(null);
-
-  useEffect(() => {
-    const isAuth = window.localStorage.getItem("mock_session") === "true";
-    if (isAuth) {
-      setEmail("demo@example.com");
-      setName("Demo User");
-      setAvatarUrl(null);
-    }
-  }, []);
+  const displayLabel = session.displayName || session.email;
 
   useEffect(() => {
     if (!open) return;
@@ -84,57 +58,63 @@ export const Navbar: React.FC<Props> = ({ onLogout }) => {
   }, [open]);
 
   const handleLogout = async () => {
+    if (loggingOut) return;
     try {
-      window.localStorage.removeItem("mock_session");
-      await onLogout?.();
+      setLoggingOut(true);
+      await fetch("/api/auth/session", { method: "DELETE" });
+      if (isFirebaseClientConfigured()) {
+        await signOut(getClientAuth()).catch(() => undefined);
+      }
+      addToast({ title: "Berhasil keluar dari sesi.", color: "success" });
+      router.replace("/");
+      router.refresh();
     } finally {
-      if (!onLogout) window.location.href = "/";
+      setLoggingOut(false);
     }
   };
-
-  const ProfileChip = useMemo(
-    () => (
-      <NextLink
-        href="/profile"
-        title={name ?? "Profile"}
-        className="hidden md:inline-flex items-center gap-2 pl-1 pr-2 py-1 rounded-full border border-foreground/10 hover:bg-foreground/5 max-w-[220px]">
-        <ProfileAvatar src={avatarUrl} alt="Profile" />
-        <span className="truncate text-sm font-medium">
-          {name ?? "Profile"}
-        </span>
-      </NextLink>
-    ),
-    [avatarUrl, name]
-  );
 
   return (
     <>
       <HeroUINavbar
         maxWidth="full"
         position="sticky"
-        className="px-0 bg-white/40 dark:bg-background/60 backdrop-blur-xl border-b border-white/20 dark:border-foreground/10 shadow-sm">
-        <NavbarContent justify="start" className="basis-1/3 md:hidden">
+        className="px-0 bg-white/40 dark:bg-background/60 backdrop-blur-xl border-b border-white/20 dark:border-foreground/10 shadow-sm"
+      >
+        <NavbarContent justify="start" className="pl-3">
           <button
-            className="p-2 rounded-md hover:bg-foreground/5"
-            aria-label="Open menu"
+            className="p-2 rounded-md hover:bg-foreground/5 md:hidden"
+            aria-label="Buka menu navigasi"
             aria-expanded={open}
-            onClick={() => setOpen(true)}>
+            onClick={() => setOpen(true)}
+          >
             <Menu className="size-5" />
           </button>
+
+          <div className="hidden sm:inline-flex items-center gap-2 rounded-full border border-emerald-500/25 bg-emerald-500/10 px-3 py-1 text-xs font-medium text-emerald-700 dark:text-emerald-400">
+            <ShieldCheck className="size-3.5" />
+            <span>HttpOnly Session Active</span>
+          </div>
         </NavbarContent>
 
-        <NavbarContent justify="center" className="basis-1/3 hidden md:flex" />
+        <NavbarContent justify="end" className="pr-4 gap-2.5">
+          <NextLink
+            href="/dashboard/security"
+            title={session.email}
+            className="hidden md:inline-flex items-center gap-2 pl-1 pr-3 py-1 rounded-full border border-foreground/10 hover:bg-foreground/5 max-w-[260px]"
+          >
+            <ProfileAvatar src={session.photoURL} alt={displayLabel} />
+            <span className="truncate text-xs font-medium">{displayLabel}</span>
+          </NextLink>
 
-        {/* Right: theme + profile chip (md+) + logout */}
-        <NavbarContent
-          justify="end"
-          className="basis-1/3 pr-4 gap-2 hidden md:flex">
-          {ProfileChip}
           <ThemeSwitch />
+
           <button
-            onClick={handleLogout}
-            className="px-3 py-1.5 rounded-md border border-foreground/10 hover:bg-foreground/5 text-sm">
-            Logout
+            onClick={() => void handleLogout()}
+            disabled={loggingOut}
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-foreground/15 hover:bg-foreground/5 text-xs md:text-sm font-medium cursor-pointer disabled:opacity-50"
+          >
+            <LogOut className="size-3.5" />
+            <span>{loggingOut ? "Keluar..." : "Logout"}</span>
           </button>
         </NavbarContent>
       </HeroUINavbar>
@@ -148,7 +128,8 @@ export const Navbar: React.FC<Props> = ({ onLogout }) => {
             transition={{ duration: 0.2 }}
             className="fixed inset-0 z-50 md:hidden"
             role="dialog"
-            aria-modal="true">
+            aria-modal="true"
+          >
             <div
               className="absolute inset-0 bg-black/40"
               onClick={() => setOpen(false)}
@@ -159,30 +140,35 @@ export const Navbar: React.FC<Props> = ({ onLogout }) => {
               animate={{ x: 0 }}
               exit={{ x: -300 }}
               transition={{ type: "spring", stiffness: 300, damping: 30 }}
-              className="absolute left-0 top-0 bottom-0 w-72 bg-background border-r border-foreground/10 shadow-xl">
+              className="absolute left-0 top-0 bottom-0 w-72 bg-background border-r border-foreground/10 shadow-xl"
+            >
               <div className="h-20 px-4 flex items-center justify-between border-b border-foreground/10">
                 <NextLink
-                  href="/profile"
+                  href="/dashboard/security"
                   onClick={() => setOpen(false)}
-                  className="flex items-center gap-3 min-w-0 -ml-2 px-2 py-2 rounded-md hover:bg-foreground/5 focus:outline-none focus:ring-2 focus:ring-foreground/20">
-                  <ProfileAvatar src={avatarUrl} alt="Profile" />
+                  className="flex items-center gap-3 min-w-0 -ml-2 px-2 py-2 rounded-md hover:bg-foreground/5"
+                >
+                  <ProfileAvatar src={session.photoURL} alt={displayLabel} />
                   <div className="min-w-0 leading-tight">
-                    <div className="font-medium truncate">{name ?? "—"}</div>
+                    <div className="font-medium text-sm truncate">
+                      {session.displayName ?? "Authenticated User"}
+                    </div>
                     <div className="text-xs text-foreground/60 truncate">
-                      {email ?? "—"}
+                      {session.email}
                     </div>
                   </div>
                 </NextLink>
                 <button
                   className="p-2 rounded-md hover:bg-foreground/5"
-                  aria-label="Close menu"
-                  onClick={() => setOpen(false)}>
+                  aria-label="Tutup menu"
+                  onClick={() => setOpen(false)}
+                >
                   <X className="size-5" />
                 </button>
               </div>
 
               <nav className="flex h-[calc(100%-5rem)] flex-col">
-                <ul className="flex flex-col flex-1 overflow-y-auto p-2">
+                <ul className="flex flex-col flex-1 overflow-y-auto p-2 gap-1">
                   {(siteConfig.navItems as NavItem[]).map((item) => {
                     const active = pathname === item.href;
                     return (
@@ -191,11 +177,12 @@ export const Navbar: React.FC<Props> = ({ onLogout }) => {
                           href={item.href}
                           onClick={() => setOpen(false)}
                           className={clsx(
-                            "block px-4 py-3 rounded-md",
+                            "block px-4 py-3 rounded-lg text-sm font-medium",
                             active
-                              ? "bg-foreground/10 text-primary"
+                              ? "bg-primary/15 text-primary"
                               : "hover:bg-foreground/5"
-                          )}>
+                          )}
+                        >
                           {item.label}
                         </NextLink>
                       </li>
@@ -210,7 +197,8 @@ export const Navbar: React.FC<Props> = ({ onLogout }) => {
                       setOpen(false);
                       void handleLogout();
                     }}
-                    className="px-3 py-1.5 rounded-md border border-foreground/10 hover:bg-foreground/5 text-sm">
+                    className="px-3 py-1.5 rounded-lg border border-foreground/15 hover:bg-foreground/5 text-sm font-medium"
+                  >
                     Logout
                   </button>
                 </div>

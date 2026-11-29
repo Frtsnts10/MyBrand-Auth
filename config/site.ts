@@ -1,81 +1,32 @@
 // config/site.ts
-// Dashboard-first config with simple top nav and richer meta used by pages
+// Focused navigation & metadata for the MyBrand Auth & Web Security Demo
 
 export type NavItem = { label: string; href: string; icon?: string };
-export type MenuItem = { label: string; href: string };
-export type QuickAction = {
-  id: string;
-  label: string;
-  href: string; // internal route to start the action
-  icon?: string; // lucide icon name (string), pages decide how to render
-};
-export type InsightCardKey =
-  | "revenue"
-  | "activeUsers"
-  | "bounceRate"
-  | "growth";
 
 export type SiteConfig = typeof siteConfig;
 
 export const siteConfig = {
-  name: "MyBrand",
+  name: "MyBrand Auth",
   description:
-    "Sign in to MyBrand to manage sales, products, customers and reports from one dashboard.",
+    "Aplikasi demo autentikasi berlapis (Defense-in-Depth) dengan Firebase Admin SDK, HttpOnly Session Cookie, Rate Limiting, dan Server-Side Gatekeeping.",
 
-  /**
-   * Minimal top navbar (desktop/tablet). Mobile drawer can show more items.
-   */
   navItems: [
-    { label: "Home", href: "/dashboard", icon: "Home" },
-    { label: "POS", href: "/pos", icon: "CreditCard" },
-    { label: "Products", href: "/products", icon: "Package" },   // inventory
-    { label: "Customers", href: "/customers", icon: "Users" },
-    { label: "Sales", href: "/sales", icon: "LineChart" },         // sales history
-    { label: "Reports", href: "/reports", icon: "FileText" },     // analytics
-    { label: "Team", href: "/team", icon: "Users2" }, 
+    {
+      label: "Security Overview",
+      href: "/dashboard",
+      icon: "ShieldCheck",
+    },
+    {
+      label: "Session & Token",
+      href: "/dashboard/session",
+      icon: "KeyRound",
+    },
+    {
+      label: "Account Security",
+      href: "/dashboard/security",
+      icon: "Lock",
+    },
   ] as NavItem[],
-
-  /**
-   * Secondary menu (mobile drawer or profile menu)
-   */
-  navMenuItems: [
-    { label: "Profile", href: "/profile" },
-    { label: "Projects", href: "/projects" },
-    { label: "Team", href: "/team" },
-    { label: "Calendar", href: "/calendar" },
-    { label: "Settings", href: "/settings" },
-    { label: "Help & Feedback", href: "/help-feedback" },
-    { label: "Logout", href: "/logout" },
-  ] as MenuItem[],
-
-  /**
-   * Quick actions rendered on the Overview header as primary CTAs.
-   */
-  quickActions: [
-    {
-      id: "new-report",
-      label: "New Report",
-      href: "/reports/new",
-      icon: "FilePlus",
-    },
-    {
-      id: "add-customer",
-      label: "Add Customer",
-      href: "/customers/new",
-      icon: "UserPlus",
-    },
-    { id: "export", label: "Export", href: "/exports", icon: "Download" },
-  ] as QuickAction[],
-
-  /**
-   * Which insight cards to show (order matters). Pages can map this to components.
-   */
-  overviewInsights: [
-    "revenue",
-    "activeUsers",
-    "bounceRate",
-    "growth",
-  ] as InsightCardKey[],
 
   links: {
     github: "https://github.com/frtsnts10/mybrand-auth",

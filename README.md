@@ -1,80 +1,51 @@
-# MyBrand Auth
+# MyBrand Auth — Defense-in-Depth Web Authentication & Security Demo
 
-Sign-in flow and dashboard for MyBrand, built with Next.js 15 (App Router), HeroUI v2 and Tailwind CSS v4.
+Aplikasi demo autentikasi dan keamanan web berlapis (*defense-in-depth*) menggunakan **Next.js 15 (App Router)**, **HeroUI v2**, **Tailwind CSS v4**, **Zod v4**, **Firebase Auth Client SDK**, dan **Firebase Admin SDK (`HttpOnly` Session Cookies)**.
 
-> **Note:** Authentication is currently **mocked**. A successful sign-in sets `mock_session=true` in `localStorage`; logging out removes it. There is no backend yet, so don't use this in production as-is.
+## Arsitektur Keamanan Utama
 
-## Features
+1. **HttpOnly Server Session Cookie (`mybrand_session`)**
+   - Menggantikan `localStorage` dengan session cookie kriptografis yang diterbitkan oleh `adminAuth.createSessionCookie()` (`HttpOnly`, `Secure`, `SameSite=Lax`, `Path=/`).
+   - Kebal terhadap pencurian token melalui skrip XSS (`document.cookie`).
+2. **Proteksi Rute Sisi Server Berlapis**
+   - **Lapis 1 (`middleware.ts`):** Memeriksa struktur & masa berlaku cookie di Edge; langsung me-*redirect* `307` ke `/` pada *forced browsing* ke `/dashboard`.
+   - **Lapis 2 (`app/(protected)/layout.tsx`):** Server Component yang memverifikasi tanda tangan kriptografi dan status pencabutan sesi via `adminAuth.verifySessionCookie(cookie, true)`.
+   - **Anti-Open Redirect:** Validasi ketat parameter `callbackUrl` agar hanya mengizinkan path internal relatif.
+3. **Penguatan Pintu Masuk (*Auth Hardening*)**
+   - **Email Verification Gate (`/verify-email`):** Akun dengan `email_verified === false` ditahan di gerbang verifikasi (dengan tombol kirim ulang ber-*cooldown* 60 detik) sebelum cookie sesi diterbitkan.
+   - **Kebijakan Kata Sandi Ketat & Strength Meter:** Minimal 10 karakter dengan huruf besar, huruf kecil, angka, dan simbol (Zod) disertai indikator kekuatan *real-time*.
+   - **Rate Limiting (`429 Too Many Requests`):** Maksimal 5 percobaan login gagal per IP/email dalam jendela 15 menit pada `/api/auth/session`.
+   - **Anti-User Enumeration:** Pesan kegagalan login diseragamkan (*"Email atau kata sandi tidak valid"*) dan pesan *reset password* bersifat netral.
+   - **HTTP Security Headers (`next.config.ts`):** `Content-Security-Policy`, `X-Frame-Options: DENY`, `X-Content-Type-Options: nosniff`, `Referrer-Policy`, dan `Permissions-Policy`.
+4. **Security Inspector Dashboard (`/dashboard`)**
+   - **Security Overview (`/dashboard`):** Kartu bukti validitas sesi server, status verifikasi email, atribut cookie, serta simulator uji baca XSS langsung (`document.cookie` & `localStorage`).
+   - **Session & Token (`/dashboard/session`):** Inspeksi klaim token server (`uid`, `auth_time`, `iat`, `exp`, `tokensValidAfterTime`) & matriks atribut keamanan cookie.
+   - **Account Security (`/dashboard/security`):** Ubah kata sandi yang mewajibkan *re-authentication* kata sandi lama serta tombol **Logout Semua Perangkat** (`adminAuth.revokeRefreshTokens(uid)`).
 
-- **Auth screens** (`/`): sign in, sign up, reset password and update password, with Zod validation and toast feedback.
-- **Protected area** (`app/(protected)`): wrapped in `AuthGuard`, which redirects to `/` when there is no session.
-- **Dashboard** (`/dashboard`): insight cards and charts (Recharts).
-- **Placeholder pages**: a catch-all route shows a "We are Building!" page for sections that don't exist yet (POS, Products, Customers, and so on).
-- **Light/dark theme**: toggled with `next-themes`; dark is the default.
+## Persiapan & Menjalankan Proyek
 
-## Tech stack
+1. Instal dependensi:
 
-| Area       | Library                                                                                   |
-| ---------- | ----------------------------------------------------------------------------------------- |
-| Framework  | [Next.js 15](https://nextjs.org/docs), [React 18](https://react.dev/)                    |
-| UI         | [HeroUI v2](https://heroui.com/), [Tailwind CSS v4](https://tailwindcss.com/), [Tailwind Variants](https://tailwind-variants.org) |
-| Animation  | [Framer Motion](https://www.framer.com/motion/)                                           |
-| Charts     | [Recharts 3](https://recharts.org/)                                                       |
-| Icons      | [Lucide](https://lucide.dev/)                                                             |
-| Validation | [Zod 4](https://zod.dev/)                                                                 |
-| Backend    | [Firebase](https://firebase.google.com/docs/web/setup) (initialised, not yet used)       |
-| Language   | [TypeScript 5](https://www.typescriptlang.org/)                                           |
+   ```bash
+   npm install
+   ```
 
-## Getting started
+2. Salin `.env.example` menjadi `.env.local` dan isi kredensial dari **Firebase Console**:
+   - **Client SDK (`NEXT_PUBLIC_FIREBASE_*`):** *Project settings > General > Your apps (Web)*. Pastikan metode Sign-in **Email/Password** telah diaktifkan di *Firebase Console > Authentication > Sign-in method*.
+   - **Admin SDK (`FIREBASE_PROJECT_ID`, `FIREBASE_CLIENT_EMAIL`, `FIREBASE_PRIVATE_KEY`):** *Project settings > Service accounts > Generate new private key*.
 
-Requirements: Node.js 18.18 or newer (Node 20+ recommended).
+3. Jalankan server pengembangan:
 
-```bash
-npm install
-npm run dev
-```
+   ```bash
+   npm run dev
+   ```
 
-Then open <http://localhost:3000>. The sign-in form is pre-filled with demo credentials.
+   Buka <http://localhost:3000>.
 
-### Firebase
+## Skenario Demo Keamanan (Checklist Presentasi)
 
-Firebase is initialised in `lib/firebase.ts` (export `firebaseApp`). Copy `.env.example` to `.env.local` and fill in the web app config from the Firebase console (Project settings > Your apps). `.env.local` is gitignored; set the same `NEXT_PUBLIC_FIREBASE_*` variables in your hosting provider (e.g. Vercel) for deployed builds. Sign-in is still mocked; Firebase Auth isn't wired in yet.
-
-### Scripts
-
-| Command            | Description                               |
-| ------------------ | ----------------------------------------- |
-| `npm run dev`      | Start the dev server (Turbopack)          |
-| `npm run build`    | Create a production build                 |
-| `npm run start`    | Serve the production build                |
-| `npm run lint`     | Run ESLint                                |
-| `npm run lint:fix` | Run ESLint and apply automatic fixes      |
-| `npm run format`   | Format the codebase with Prettier         |
-
-### Using pnpm
-
-If you use `pnpm`, add the following to `.npmrc` and run `pnpm install` again:
-
-```bash
-public-hoist-pattern[]=*@heroui/*
-```
-
-## Project structure
-
-```
-app/
-  page.tsx              # Auth screens (sign in / sign up / reset)
-  (protected)/          # Routes behind AuthGuard
-    dashboard/          # Dashboard
-    [...slug]/          # "Under construction" fallback
-components/             # Navbar, sidebar, auth guard, theme switch, etc.
-lib/firebase.ts         # Firebase app initialisation
-config/site.ts          # Site name, navigation, quick actions, insight cards
-styles/                 # Global styles
-```
-
-Navigation, quick actions and dashboard insight cards are set in `config/site.ts`.
-
-## License
-
-MIT. See [LICENSE](./LICENSE). Based on the [HeroUI Next.js template](https://github.com/heroui-inc/next-app-template).
+1. **Uji Akses Paksa (*Forced Browsing*):** Buka `/dashboard` di jendela Incognito → server langsung me-*redirect* `307` ke `/` sebelum UI terlindungi dirender.
+2. **Uji Anti-Enumeration & Rate Limit:** Masukkan kata sandi salah berulang kali → pesan error tetap generik (*"Email atau kata sandi tidak valid"*) dan pada percobaan gagal ke-5 server memblokir sementara dengan status `429 Too Many Requests`.
+3. **Uji Validasi & Gerbang Verifikasi Email:** Daftar dengan kata sandi lemah (ditolak Zod + Strength Meter), lalu daftar dengan kata sandi kuat → pengguna tertahan di `/verify-email` sampai tautan verifikasi diklik.
+4. **Uji Anti-XSS (`HttpOnly` Cookie):** Setelah masuk ke `/dashboard`, jalankan simulator XSS di halaman atau cek `document.cookie` & `localStorage` di DevTools Console → token sesi tidak terlihat oleh JavaScript.
+5. **Uji Revoke Sesi Global:** Klik **Logout Semua Perangkat** (atau hapus cookie di DevTools) lalu muat ulang `/dashboard` → sesi langsung ditolak oleh server dan dikembalikan ke halaman login.

@@ -1,8 +1,8 @@
 // lib/firebase.ts
-// Firebase client initialisation. Config comes from NEXT_PUBLIC_FIREBASE_* env vars
-// (see .env.example). Safe to import from both server and client components.
+// Firebase Client SDK initialisation. Config comes from NEXT_PUBLIC_FIREBASE_* env vars.
 
 import { getApp, getApps, initializeApp, type FirebaseApp } from "firebase/app";
+import { getAuth, type Auth } from "firebase/auth";
 
 const firebaseConfig = {
   apiKey: process.env.NEXT_PUBLIC_FIREBASE_API_KEY,
@@ -13,7 +13,28 @@ const firebaseConfig = {
   appId: process.env.NEXT_PUBLIC_FIREBASE_APP_ID,
 };
 
-// Reuse the existing app during hot reloads / repeated imports.
-export const firebaseApp: FirebaseApp = getApps().length
-  ? getApp()
-  : initializeApp(firebaseConfig);
+export function isFirebaseClientConfigured(): boolean {
+  return Boolean(
+    firebaseConfig.apiKey &&
+      firebaseConfig.authDomain &&
+      firebaseConfig.projectId &&
+      firebaseConfig.appId
+  );
+}
+
+export function getFirebaseApp(): FirebaseApp {
+  if (!isFirebaseClientConfigured()) {
+    throw new Error(
+      "Konfigurasi Firebase Client belum diatur. Salin .env.example ke .env.local dan lengkapi variabel NEXT_PUBLIC_FIREBASE_*."
+    );
+  }
+  return getApps().length ? getApp() : initializeApp(firebaseConfig);
+}
+
+let cachedAuth: Auth | null = null;
+
+export function getClientAuth(): Auth {
+  if (cachedAuth) return cachedAuth;
+  cachedAuth = getAuth(getFirebaseApp());
+  return cachedAuth;
+}
