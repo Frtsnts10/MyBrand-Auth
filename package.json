@@ -3,6 +3,7 @@
   "version": "0.2.0",
   "description": "MyBrand sign-in flow and dashboard built with Next.js 15, HeroUI and Tailwind CSS.",
   "private": true,
+  "type": "module",
   "license": "MIT",
   "repository": {
     "type": "git",
@@ -25,6 +26,7 @@
     "@heroui/card": "^2.2.28",
     "@heroui/chip": "^2.2.25",
     "@heroui/code": "2.2.25",
+    "@heroui/dropdown": "^2.3.32",
     "@heroui/input": "2.4.33",
     "@heroui/kbd": "2.2.26",
     "@heroui/link": "2.2.26",

@@ -180,16 +180,15 @@ function HomeContent() {
           input: "text-foreground placeholder:text-foreground/60" 
         }}
         endContent={
-          <button
+          <Button
+            isIconOnly
+            variant="light"
+            size="sm"
             type="button"
             onClick={togglePasswordVisibility}
-            className="flex items-center justify-center cursor-pointer">
-            {showPassword ? (
-              <EyeIcon className="w-5 h-5 text-default-400" />
-            ) : (
-              <EyeOff className="w-5 h-5 text-default-400" />
-            )}
-          </button>
+            className="text-default-400">
+            {showPassword ? <EyeIcon className="w-5 h-5" /> : <EyeOff className="w-5 h-5" />}
+          </Button>
         }
       />
     ),
@@ -210,16 +209,15 @@ function HomeContent() {
           input: "text-foreground placeholder:text-foreground/60" 
         }}
         endContent={
-          <button
+          <Button
+            isIconOnly
+            variant="light"
+            size="sm"
             type="button"
             onClick={togglePasswordVisibility}
-            className="flex items-center justify-center cursor-pointer">
-            {showPassword ? (
-              <EyeIcon className="w-5 h-5 text-default-400" />
-            ) : (
-              <EyeOff className="w-5 h-5 text-default-400" />
-            )}
-          </button>
+            className="text-default-400">
+            {showPassword ? <EyeIcon className="w-5 h-5" /> : <EyeOff className="w-5 h-5" />}
+          </Button>
         }
       />
     ),
@@ -234,8 +232,12 @@ function HomeContent() {
           animate={{ x: 0, opacity: 1 }}
           exit={{ x: -150, opacity: 0 }}
           transition={{ duration: 0.5, ease: "easeOut" }}
-          className="hidden md:flex flex-[2] bg-gradient-to-br from-blue-50 to-blue-100 dark:bg-gradient-to-br dark:from-slate-900 dark:via-blue-950 dark:to-slate-900 items-center justify-center p-8 relative">
-        <div className="flex flex-col gap-4 justify-center items-center h-full w-full max-w-xs">
+          className="flex w-full lg:w-[450px] xl:w-[500px] flex-1 lg:flex-none h-full bg-white/20 dark:bg-black/20 lg:border-r border-white/30 dark:border-white/10 shadow-2xl items-center justify-center p-4 sm:p-8 relative z-10 overflow-hidden"
+          style={{ backdropFilter: "blur(24px)", WebkitBackdropFilter: "blur(24px)" }}>
+        <div className="flex flex-col gap-2 sm:gap-4 justify-center items-center h-full w-full max-w-xs">
+          <div className="lg:hidden mb-4 sm:mb-8 text-center">
+            <h1 className={`text-4xl sm:text-5xl font-bold text-foreground ${scriptFont.className}`}>MyBrand</h1>
+          </div>
           <AnimatePresence mode="wait">
             {view === "login" && (
               <motion.div
@@ -244,7 +246,7 @@ function HomeContent() {
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, y: -10 }}
                 transition={{ duration: 0.4 }}
-                className="w-full flex flex-col gap-4">
+                className="w-full flex flex-col gap-3 sm:gap-4">
                 <h2 className="text-2xl font-semibold text-foreground m-auto">
                   Login Page
                 </h2>
@@ -276,19 +278,23 @@ function HomeContent() {
                     disabled={loading}>
                     Sign In
                   </Button>
-                  <button
+                  <Button
+                    variant="light"
+                    size="sm"
                     onClick={() => setView("reset")}
-                    className="text-sm text-foreground cursor-pointer">
+                    className="text-foreground">
                     Forgot Password?
-                  </button>
+                  </Button>
                 </div>
                 <p className="text-sm text-foreground m-auto">
                   Don&apos;t have an account?{" "}
-                  <button
-                    onClick={() => setView("signup")}
-                    className="cursor-pointer">
+                  <Button
+                    variant="light"
+                    size="sm"
+                    className="min-w-0 p-0 h-auto bg-transparent hover:bg-transparent underline underline-offset-2"
+                    onClick={() => setView("signup")}>
                     Sign Up
-                  </button>
+                  </Button>
                 </p>
               </motion.div>
             )}
@@ -300,7 +306,7 @@ function HomeContent() {
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, y: -10 }}
                 transition={{ duration: 0.4 }}
-                className="w-full flex flex-col gap-4">
+                className="w-full flex flex-col gap-3 sm:gap-4">
                 <h2 className="text-2xl font-semibold text-foreground m-auto">
                   Sign Up
                 </h2>
@@ -332,11 +338,13 @@ function HomeContent() {
                 </Button>
                 <p className="text-sm text-foreground m-auto">
                   Already have an account?{" "}
-                  <button
-                    onClick={() => setView("login")}
-                    className="cursor-pointer">
+                  <Button
+                    variant="light"
+                    size="sm"
+                    className="min-w-0 p-0 h-auto bg-transparent hover:bg-transparent underline underline-offset-2"
+                    onClick={() => setView("login")}>
                     Login
-                  </button>
+                  </Button>
                 </p>
               </motion.div>
             )}
@@ -348,7 +356,7 @@ function HomeContent() {
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, y: -10 }}
                 transition={{ duration: 0.4 }}
-                className="w-full flex flex-col gap-4">
+                className="w-full flex flex-col gap-3 sm:gap-4">
                 <h2 className="text-2xl font-semibold text-foreground m-auto">
                   Confirm your email
                 </h2>
@@ -384,7 +392,7 @@ function HomeContent() {
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, y: -10 }}
                 transition={{ duration: 0.4 }}
-                className="w-full flex flex-col gap-4">
+                className="w-full flex flex-col gap-3 sm:gap-4">
                 <h2 className="text-2xl font-semibold text-foreground m-auto">
                   Reset Password
                 </h2>
@@ -416,11 +424,13 @@ function HomeContent() {
                 </p>
                 <p className="text-sm text-foreground m-auto">
                   Remember your password?{" "}
-                  <button
-                    onClick={() => setView("login")}
-                    className="cursor-pointer">
+                  <Button
+                    variant="light"
+                    size="sm"
+                    className="min-w-0 p-0 h-auto bg-transparent hover:bg-transparent underline underline-offset-2"
+                    onClick={() => setView("login")}>
                     Login
-                  </button>
+                  </Button>
                 </p>
               </motion.div>
             )}
@@ -431,7 +441,7 @@ function HomeContent() {
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
                 exit={{ opacity: 0 }}
-                className="w-full flex flex-col gap-4">
+                className="w-full flex flex-col gap-3 sm:gap-4">
                 <h2 className="text-2xl font-semibold text-foreground m-auto">
                   Insert New Password
                 </h2>
@@ -478,7 +488,7 @@ function HomeContent() {
         initial={{ x: 150, opacity: 0 }}
         animate={{ x: 0, opacity: 1 }}
         transition={{ duration: 0.8, ease: "easeOut" }}
-        className="flex-[4] bg-white dark:bg-black flex flex-col items-center justify-center p-8 text-center">
+        className="hidden lg:flex flex-1 flex-col items-center justify-center p-8 text-center relative z-0">
         <div className="flex flex-col gap-4 items-center justify-center max-w-md">
           <h1 className={`text-6xl font-bold text-foreground ${scriptFont.className}`}>MyBrand</h1>
           <p className="text-lg text-foreground/70">
@@ -496,7 +506,11 @@ function HomeContent() {
 
   return (
     <Suspense fallback={null}>
-      <div className="flex min-h-screen flex-col md:flex-row relative">
+      <div className="flex h-[100dvh] overflow-hidden flex-col lg:flex-row relative bg-gradient-to-br from-slate-100 via-blue-50 to-slate-200 dark:bg-gradient-to-br dark:from-slate-900 dark:via-blue-950 dark:to-slate-900">
+        <div className="absolute inset-0 overflow-hidden pointer-events-none z-0">
+          <div className="absolute top-[-10%] left-[-10%] w-[50%] h-[50%] rounded-full bg-blue-400/20 dark:bg-blue-600/20 blur-[100px] mix-blend-multiply dark:mix-blend-screen" />
+          <div className="absolute bottom-[-10%] right-[-5%] w-[60%] h-[60%] rounded-full bg-cyan-300/20 dark:bg-cyan-700/20 blur-[100px] mix-blend-multiply dark:mix-blend-screen" />
+        </div>
         {LeftPanel}
         {RightPanel}
         <div className="fixed bottom-4 right-4 z-50">

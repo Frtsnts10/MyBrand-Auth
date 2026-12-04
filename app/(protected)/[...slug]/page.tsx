@@ -2,18 +2,22 @@
 
 import React from "react";
 import { Hammer } from "lucide-react";
-import { usePathname } from "next/navigation";
+import { usePathname, notFound } from "next/navigation";
 
 export default function DevelopmentFallbackPage() {
   const pathname = usePathname();
+  
+  if (pathname === "/profile") {
+    notFound();
+  }
   
   const pathParts = pathname.split("/").filter(Boolean);
   const rawName = pathParts.length > 0 ? pathParts[pathParts.length - 1] : "requested";
   const featureName = rawName.charAt(0).toUpperCase() + rawName.slice(1);
 
   return (
-    <div className="flex flex-col items-center justify-center min-h-[70vh] px-4">
-      <section className="flex flex-col items-center justify-center py-24 px-8 w-full max-w-2xl rounded-2xl border-2 border-dashed border-foreground/10 bg-white/40 dark:bg-black/20 text-center">
+    <div className="flex flex-col items-center justify-center h-full px-4 pb-8 z-10 relative">
+      <section className="flex flex-col items-center justify-center py-24 px-8 w-full max-w-sm rounded-2xl border-2 border-dashed border-foreground/10 bg-white/40 dark:bg-black/20 text-center backdrop-blur-md">
         <div className="size-16 rounded-2xl bg-primary/10 flex items-center justify-center mb-6">
           <Hammer className="size-8 text-primary" />
         </div>
