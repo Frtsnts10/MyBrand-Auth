@@ -160,6 +160,7 @@ export const Navbar: React.FC<Props> = ({ onLogout }) => {
             role="dialog"
             aria-modal="true">
             <div
+              role="presentation"
               className="absolute inset-0 bg-black/40"
               onClick={() => setOpen(false)}
             />
