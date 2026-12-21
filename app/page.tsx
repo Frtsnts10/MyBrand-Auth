@@ -419,7 +419,7 @@ function HomeContent() {
                   Send Reset Email
                 </Button>
                 <p className="text-xs text-foreground/80 text-center">
-                  After you click the link in your email, you'll be brought back
+                  After you click the link in your email, you&apos;ll be brought back
                   here to set a new password.
                 </p>
                 <p className="text-sm text-foreground m-auto">
